@@ -16,11 +16,15 @@ Samba працює в **LXC 103** (Debian 13) за адресою `\\192.168.1.1
 │   ├── downloads/
 │   │   ├── incomplete/         qBittorrent: файли, що завантажуються
 │   │   └── complete/           qBittorrent: шлях збереження за замовчуванням
-│   └── family/                                                   [family]
-│       ├── files/              спільні файли родини
-│       └── torrents/
-│           ├── movies/         покладіть .torrent → /media/movies
-│           └── shows/          покладіть .torrent → /media/shows
+│   ├── family/                                                   [family]
+│   │   ├── files/              спільні файли родини
+│   │   └── torrents/
+│   │       ├── movies/         покладіть .torrent → /media/movies
+│   │       └── shows/          покладіть .torrent → /media/shows
+│   └── photos/                 фото з телефонів, розкладені по РРРР/ММ (див. сторінку «Фото»)
+│       └── _inbox/                                               [photos-inbox]
+│           ├── ihor/           сюди пише телефон 1
+│           └── maryana/        сюди пише телефон 2
 └── backups/                    → /backups (лише читання) у CT 103 [backups]
     ├── dump/                   архіви vzdump усіх VM/CT
     ├── images/  template/      створені Proxmox, не використовуються
@@ -45,6 +49,7 @@ mp1: /mnt/nvme-pool/backups,mp=/backups,ro=1
 | `[media]` | `/media` | читання і запис | `media` (адмін) |
 | `[backups]` | `/backups` | лише читання | `media` (адмін) |
 | `[family]` | `/media/family` | читання і запис | `family`, `media` |
+| `[photos-inbox]` | `/media/photos/_inbox` | читання і запис | `photos` (телефони), `media` |
 
 ### [media]
 Уся медіатека: фільми, серіали, завантаження і папка родини. Відкрити її може лише адміністратор `media`. Через цей ресурс керують бібліотеками: перейменовують, переносять і видаляють файли.
@@ -90,6 +95,21 @@ mp1: /mnt/nvme-pool/backups,mp=/backups,ro=1
    directory mask = 0775
 ```
 
+### [photos-inbox]
+Вхідна папка для фото з телефонів. FolderSync на кожному телефоні щоночі копіює сюди нові файли камери, кожен телефон у свою підпапку. Користувач `photos` бачить лише цей ресурс. Скрипт забирає файли звідси в `photos/РРРР/ММ`, тож зазвичай вхідна папка порожня. Повний опис, схема і налаштування телефона: [Фото](../photos/README.uk.md).
+
+```ini
+[photos-inbox]
+   path = /media/photos/_inbox
+   browseable = yes
+   writable = yes
+   valid users = photos media
+   force user = media
+   force group = media
+   create mask = 0664
+   directory mask = 0775
+```
+
 ### Глобальні налаштування
 
 | Параметр | Навіщо |
@@ -104,8 +124,9 @@ mp1: /mnt/nvme-pool/backups,mp=/backups,ro=1
 
 | Користувач Samba | Обліковий запис Linux у CT 103 | Ресурси |
 |---|---|---|
-| `media` | uid 1000 (на хості uid 101000) | `[media]`, `[backups]`, `[family]` |
+| `media` | uid 1000 (на хості uid 101000) | `[media]`, `[backups]`, `[family]`, `[photos-inbox]` |
 | `family` | системний, без входу (`/usr/sbin/nologin`) | `[family]` |
+| `photos` | системний, без входу (`/usr/sbin/nologin`) | `[photos-inbox]` |
 
 Усі ресурси мають `force user = media`. Хто б не підключився, файли записуються від імені `media` з правами `664/775`, тому Jellyfin і qBittorrent завжди можуть їх читати і змінювати.
 
@@ -131,6 +152,7 @@ pct exec 103 -- systemctl reload smbd
 | ПК адміністратора, бекапи (за бажанням) | `B:` → `\\192.168.1.13\backups` | `192.168.1.13\media` |
 | Пристрої родини (Windows) | `\\192.168.1.13\family` | `192.168.1.13\family` |
 | Телефони, Mac | `smb://192.168.1.13/family` | `family` |
+| Телефони Android, FolderSync | `192.168.1.13`, ресурс `photos-inbox` | `photos` |
 
 Диск підключайте з PowerShell **без** прав адміністратора, інакше Explorer його не побачить:
 
@@ -152,3 +174,4 @@ net use M: \\192.168.1.13\media /persistent:yes
 | Дата | Зміна |
 |---|---|
 | 2026-11-16 | Створено сторінку Samba: ресурси, структура папок, користувачі, підключення |
+| 2026-11-20 | Ресурс `[photos-inbox]` і користувач `photos` для копіювання фото з телефонів |

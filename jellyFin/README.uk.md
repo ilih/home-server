@@ -8,7 +8,8 @@ Jellyfin працює в **LXC 101** за адресою http://192.168.1.11:809
 
 | Що | Де | Значення |
 |---|---|---|
-| Бібліотеки | Dashboard → Libraries | **Movies** → `/media/movies`, **Shows** → `/media/shows` |
+| Бібліотеки | Dashboard → Libraries | **Movies** → `/media/movies`, **Shows** → `/media/shows`, **Photos** (Home Videos and Photos) → `/media/photos`, див. [Фото](../photos/README.uk.md) |
+| Сортування фото | бібліотека Photos → Sort | **Name, Descending** (спершу найновіші рік і місяць); налаштовується один раз для кожного профілю і пристрою |
 | Відстеження змін | бібліотека → Manage → *Enable real-time monitoring* | увімкнено, плюс сканування за розкладом |
 | Апаратне прискорення | Dashboard → Playback → Transcoding | **Intel Quick Sync (QSV)** |
 | Апаратне декодування | там само | лише **H.264** і **HEVC (8-bit)** — обмеження iGPU Skylake |
@@ -102,3 +103,4 @@ shows/Назва серіалу (Рік)/Season 01/Назва серіалу S01
 |---|---|
 | 2026-11-15 | Створено сторінку Jellyfin: налаштування, користувачі, плагін Passwordless Login |
 | 2026-11-15 | Бібліотеку Shows перенесено з `/media/tv` у `/media/shows` |
+| 2026-11-20 | Бібліотека Photos для фото й відео з телефонів |

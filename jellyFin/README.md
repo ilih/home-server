@@ -8,7 +8,8 @@ Jellyfin runs in **LXC 101** at http://192.168.1.11:8096 (version 12.4). This pa
 
 | Area | Where | Value |
 |---|---|---|
-| Libraries | Dashboard → Libraries | **Movies** → `/media/movies`, **Shows** → `/media/shows` |
+| Libraries | Dashboard → Libraries | **Movies** → `/media/movies`, **Shows** → `/media/shows`, **Photos** (Home Videos and Photos) → `/media/photos`, see [Photos](../photos/README.md) |
+| Photo sorting | Photos library → Sort | **Name, Descending** (newest year and month first); set once per profile and device |
 | Library monitoring | Library → Manage → *Enable real-time monitoring* | on, plus a scheduled scan |
 | Hardware acceleration | Dashboard → Playback → Transcoding | **Intel Quick Sync (QSV)** |
 | Hardware decoding | same page | **H.264** and **HEVC (8-bit)** only (Skylake iGPU limit) |
@@ -102,3 +103,4 @@ Installation:
 |---|---|
 | 2026-11-15 | Jellyfin page created: settings, users, Passwordless Login plugin |
 | 2026-11-15 | Shows library moved from `/media/tv` to `/media/shows` |
+| 2026-11-20 | Photos library for phone photos and videos |

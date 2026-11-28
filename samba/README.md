@@ -16,11 +16,15 @@ All data lives on the NVMe disk of the Proxmox host and is passed into the conta
 │   ├── downloads/
 │   │   ├── incomplete/         qBittorrent: files being downloaded
 │   │   └── complete/           qBittorrent: default save path
-│   └── family/                                                   [family]
-│       ├── files/              shared family files
-│       └── torrents/
-│           ├── movies/         drop .torrent here → /media/movies
-│           └── shows/          drop .torrent here → /media/shows
+│   ├── family/                                                   [family]
+│   │   ├── files/              shared family files
+│   │   └── torrents/
+│   │       ├── movies/         drop .torrent here → /media/movies
+│   │       └── shows/          drop .torrent here → /media/shows
+│   └── photos/                 phone photos, sorted into YYYY/MM (see Photos page)
+│       └── _inbox/                                               [photos-inbox]
+│           ├── ihor/           written by phone 1
+│           └── maryana/        written by phone 2
 └── backups/                    → /backups (read-only) in CT 103  [backups]
     ├── dump/                   vzdump archives of all VMs/CTs
     ├── images/  template/      created by Proxmox, unused
@@ -45,6 +49,7 @@ mp1: /mnt/nvme-pool/backups,mp=/backups,ro=1
 | `[media]` | `/media` | read/write | `media` (admin) |
 | `[backups]` | `/backups` | read-only | `media` (admin) |
 | `[family]` | `/media/family` | read/write | `family`, `media` |
+| `[photos-inbox]` | `/media/photos/_inbox` | read/write | `photos` (phones), `media` |
 
 ### [media]
 The whole media tree: films, shows, downloads and the family folder. Only the admin user `media` can open it. Use it to manage the libraries: rename files, move them, delete them.
@@ -90,6 +95,21 @@ The family share. The `family` user sees only this share and cannot open `[media
    directory mask = 0775
 ```
 
+### [photos-inbox]
+The inbox for phone photos. FolderSync on each phone copies new camera files here every night, each phone into its own subfolder. The user `photos` sees only this share. A script moves the files from here into `photos/YYYY/MM`, so the inbox is normally empty. Full description, scheme and phone setup: [Photos](../photos/README.md).
+
+```ini
+[photos-inbox]
+   path = /media/photos/_inbox
+   browseable = yes
+   writable = yes
+   valid users = photos media
+   force user = media
+   force group = media
+   create mask = 0664
+   directory mask = 0775
+```
+
 ### Global settings
 
 | Setting | Why |
@@ -104,8 +124,9 @@ The family share. The `family` user sees only this share and cannot open `[media
 
 | Samba user | Linux account in CT 103 | Shares |
 |---|---|---|
-| `media` | uid 1000 (host uid 101000) | `[media]`, `[backups]`, `[family]` |
+| `media` | uid 1000 (host uid 101000) | `[media]`, `[backups]`, `[family]`, `[photos-inbox]` |
 | `family` | system account without login (`/usr/sbin/nologin`) | `[family]` |
+| `photos` | system account without login (`/usr/sbin/nologin`) | `[photos-inbox]` |
 
 All shares use `force user = media`. Whoever connects, files are written as `media` with mode `664/775`, so Jellyfin and qBittorrent can always read and change them.
 
@@ -131,6 +152,7 @@ pct exec 103 -- systemctl reload smbd
 | Admin PC, backups (optional) | `B:` → `\\192.168.1.13\backups` | `192.168.1.13\media` |
 | Family devices (Windows) | `\\192.168.1.13\family` | `192.168.1.13\family` |
 | Phones, Mac | `smb://192.168.1.13/family` | `family` |
+| Android phones, FolderSync | `192.168.1.13`, share `photos-inbox` | `photos` |
 
 Map a drive from PowerShell **without** admin rights, otherwise Explorer does not show it:
 
@@ -152,3 +174,4 @@ net use M: \\192.168.1.13\media /persistent:yes
 | Date | Change |
 |---|---|
 | 2026-11-16 | Samba page created: shares, folder structure, users, connecting |
+| 2026-11-20 | `[photos-inbox]` share and user `photos` for phone photo backup |
