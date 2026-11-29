@@ -26,7 +26,7 @@ DHCP hands out `192.168.1.33–152`. Servers use static addresses below `.33`. A
 |---|---|---|---|---|---|
 | — | Proxmox host | 192.168.1.120 | https://192.168.1.120:8006 | — | — |
 | CT 104 | AdGuard Home | 192.168.1.10 | http://192.168.1.10 | 1 / 512 MB / 4 GB | 1 |
-| VM 100 | Home Assistant OS | 192.168.1.41 | http://192.168.1.41:8123 | 2 / 4 GB / 32 GB | 2 |
+| VM 100 | Home Assistant OS | 192.168.1.41 | http://192.168.1.41 | 2 / 4 GB / 32 GB | 2 |
 | CT 101 | Jellyfin | 192.168.1.11 | http://192.168.1.11:8096 | 4 / 2 GB / 16 GB | 3 |
 | CT 103 | Samba | 192.168.1.13 | `\\192.168.1.13\media` | 1 / 512 MB / 4 GB | 4 |
 | CT 102 | qBittorrent | 192.168.1.12 | http://192.168.1.12:8090 | 2 / 1 GB / 4 GB | 5 |
@@ -36,7 +36,7 @@ All containers are **unprivileged LXC** and all guests start on boot. AdGuard st
 **AdGuard Home.** Network-wide DNS with ad/tracker blocking. Upstreams are Cloudflare and Quad9 over DoH. Local names (`zelena.home`) and reverse lookups go to the router. Blocklists: AdGuard DNS filter + HaGeZi Multi NORMAL.
 ![AdGuard](screenshots/adguard.png)
 
-**Home Assistant OS.** The home automation hub, running as a full VM. It is reserved for future camera and intercom integration.
+**[Home Assistant OS](homeAssistant/README.md).** The home automation hub, running as a full VM (port 80). Connected so far: the Deye inverter with day/night energy tariffs, Hikvision and Dahua cameras, a "Home" dashboard, and power outage notifications to Telegram and the phone. More: [energy, cameras, notifications](homeAssistant/README.md).
 ![Home Assistant](screenshots/home-assistant.png)
 
 **[Jellyfin](jellyFin/README.md).** The media server, with Intel Quick Sync passed through (`/dev/dri`). Libraries are `/media/movies`, `/media/shows` and `/media/photos` (phone photos and videos), with real-time monitoring. Verified: 4K HDR10 **Direct Play** on the TV, and Dolby Vision 8.1 plays as HDR10. Details: [Jellyfin settings, users and plugins](jellyFin/README.md).
@@ -110,7 +110,7 @@ Media is not backed up because it can be re-downloaded. Photos are not backed up
 - **Dolby Vision profile 5.** Samsung does not support DV, and P5 has no HDR10 fallback, so colours come out wrong. Avoid these releases.
 - **Wi‑Fi** is often too slow for 4K remuxes; use cable.
 - **CGNAT.** No inbound torrent connections, so downloads are slower, and no direct remote access. Torrent traffic is not behind a VPN.
-- **Home Assistant IP from the DHCP pool.** `192.168.1.41` is inside the pool, so pin it in Keenetic (permanent IP) or the address may change.
+- **Home Assistant IP.** `192.168.1.41` is inside the DHCP pool, so it is pinned in Keenetic (permanent IP). The cameras send events to this address.
 - **Small system SSD.** LVM-thin can be over-committed; check `lvs` before adding guests.
 - **Updates** may change the iGPU group IDs (`render`/`video`) and break Jellyfin hardware acceleration. Back up before `apt full-upgrade`.
 - **Security.** Do not port-forward Proxmox, Samba, or qBittorrent. Never commit passwords to this repository.
@@ -130,7 +130,7 @@ Media is not backed up because it can be re-downloaded. Photos are not backed up
 |---|---|
 | Remote access from phone | CGNAT rules out port forwarding, so use an overlay VPN (e.g. Tailscale) in a small LXC |
 | Photo sync outside home | Phones sync only on the home Wi‑Fi; needs the remote access above |
-| Cameras / intercom | Hikvision + Dahua cameras and the intercom via Home Assistant |
+| Cameras / intercom | Some cameras are connected; the rest and the intercom — see [Home Assistant](homeAssistant/README.md#7-planned) |
 | Offsite backups | The USB copy exists; still missing a copy outside the house (cloud or a disk kept elsewhere) |
 
 ## Changelog
@@ -144,3 +144,4 @@ Media is not backed up because it can be re-downloaded. Photos are not backed up
 | 2026-11-16 | Samba page: shares, folder structure, users |
 | 2026-11-17 | Weekly second copy of backups on a USB flash drive |
 | 2026-11-20 | Photo backup from phones: FolderSync, Samba inbox, sorting script, Jellyfin Photos library; Photos page |
+| 2026-11-29 | Home Assistant page: energy and day/night tariffs, cameras, dashboard, power outage notifications |
